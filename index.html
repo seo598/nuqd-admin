@@ -1,0 +1,423 @@
+<title>NUQD Ops Console</title>
+<style>
+  :root{
+    --bg:#f3f6f5; --panel:#ffffff; --panel-2:#eef2f1; --line:#dbe3e1;
+    --ink:#0d1719; --muted:#5c6b69; --faint:#8a9a97;
+    --accent:#0f9b8e; --accent-soft:#d7f0ec; --brass:#a97e2e; --brass-soft:#f0e6cf;
+    --good:#1a9e6d; --good-soft:#d4f0e3; --warn:#b7791f; --warn-soft:#f7ecd2;
+    --crit:#c8443f; --crit-soft:#f7dcda;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --r:11px; --r-sm:7px;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#0a1214; --panel:#101c1f; --panel-2:#0d181a; --line:#213033;
+      --ink:#e7efed; --muted:#93a6a3; --faint:#5f7370;
+      --accent:#2dd4bf; --accent-soft:#123330; --brass:#c9a24b; --brass-soft:#2c2617;
+      --good:#34d399; --good-soft:#0f2e24; --warn:#f5b544; --warn-soft:#33280f;
+      --crit:#f26d6d; --crit-soft:#331616;
+    }
+  }
+  :root[data-theme="light"]{
+    --bg:#f3f6f5; --panel:#fff; --panel-2:#eef2f1; --line:#dbe3e1; --ink:#0d1719; --muted:#5c6b69; --faint:#8a9a97;
+    --accent:#0f9b8e; --accent-soft:#d7f0ec; --brass:#a97e2e; --brass-soft:#f0e6cf;
+    --good:#1a9e6d; --good-soft:#d4f0e3; --warn:#b7791f; --warn-soft:#f7ecd2; --crit:#c8443f; --crit-soft:#f7dcda;
+  }
+  :root[data-theme="dark"]{
+    --bg:#0a1214; --panel:#101c1f; --panel-2:#0d181a; --line:#213033; --ink:#e7efed; --muted:#93a6a3; --faint:#5f7370;
+    --accent:#2dd4bf; --accent-soft:#123330; --brass:#c9a24b; --brass-soft:#2c2617;
+    --good:#34d399; --good-soft:#0f2e24; --warn:#f5b544; --warn-soft:#33280f; --crit:#f26d6d; --crit-soft:#331616;
+  }
+  *{box-sizing:border-box}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);border:0}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  .app{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
+  /* ── sidebar ── */
+  aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+  .brand{display:flex;align-items:center;gap:10px;padding:18px 18px 14px}
+  .logo{width:28px;height:28px;border-radius:8px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:15px;letter-spacing:-.5px}
+  :root[data-theme="dark"] .logo,@media (prefers-color-scheme:dark){}
+  .brand b{font-weight:700;letter-spacing:.3px}
+  .brand span{display:block;font-size:11px;color:var(--faint);letter-spacing:.14em;text-transform:uppercase}
+  nav{display:flex;flex-direction:column;gap:2px;padding:6px 10px;flex:1;overflow:auto}
+  .nav-lbl{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);padding:12px 10px 5px}
+  nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:var(--muted);
+    font:inherit;padding:8px 10px;border-radius:var(--r-sm);cursor:pointer}
+  nav button .ic{width:16px;text-align:center;opacity:.85}
+  nav button .badge{margin-left:auto;font-size:11px;background:var(--crit-soft);color:var(--crit);border-radius:20px;padding:1px 7px;font-variant-numeric:tabular-nums}
+  nav button:hover{background:var(--panel-2);color:var(--ink)}
+  nav button.on{background:var(--accent-soft);color:var(--ink);font-weight:600}
+  nav button.on .ic{color:var(--accent);opacity:1}
+  .whoami{border-top:1px solid var(--line);padding:12px 14px}
+  .whoami label{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+  .whoami select{width:100%;margin-top:6px;background:var(--panel-2);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-sm);padding:7px 8px;font:inherit}
+  .whoami .role{margin-top:8px;font-size:12px;color:var(--muted)}
+  .whoami .role b{color:var(--brass);font-family:var(--mono);font-size:11.5px}
+  /* ── main ── */
+  main{padding:0 0 40px;min-width:0}
+  .topbar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);padding:14px 26px;display:flex;align-items:center;gap:14px}
+  .topbar h1{font-size:17px;margin:0;font-weight:650;letter-spacing:-.2px}
+  .topbar .status{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .content{padding:24px 26px;max-width:1080px}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:20px;white-space:nowrap}
+  .pill .dot{width:7px;height:7px;border-radius:50%}
+  .pill.ok{background:var(--good-soft);color:var(--good)} .pill.ok .dot{background:var(--good)}
+  .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.warn .dot{background:var(--warn)}
+  .pill.crit{background:var(--crit-soft);color:var(--crit)} .pill.crit .dot{background:var(--crit)}
+  .pill.mut{background:var(--panel-2);color:var(--muted)} .pill.mut .dot{background:var(--faint)}
+  .pill.accent{background:var(--accent-soft);color:var(--accent)} .pill.accent .dot{background:var(--accent)}
+  .grid{display:grid;gap:14px}
+  .cards{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+  .card h3{margin:0 0 3px;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+  .metric{font-size:26px;font-weight:700;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+  .metric small{font-size:13px;color:var(--faint);font-weight:500}
+  .sub{font-size:12px;color:var(--faint);margin-top:3px}
+  .panel-box{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:16px}
+  .panel-box > header{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+  .panel-box > header h2{font-size:13.5px;margin:0;font-weight:650}
+  .panel-box > header .hint{font-size:12px;color:var(--faint);margin-left:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:600;padding:10px 16px;border-bottom:1px solid var(--line)}
+  td{padding:11px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+  tr:last-child td{border-bottom:0}
+  .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .amt{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums}
+  .addr{font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .btn{font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);
+    padding:6px 12px;border-radius:var(--r-sm);cursor:pointer}
+  .btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#04211e}
+  :root[data-theme="light"] .btn.primary{color:#fff}
+  @media (prefers-color-scheme:light){.btn.primary{color:#fff}}
+  .btn.primary:hover:not(:disabled){filter:brightness(1.06);color:#04211e}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btn.danger{color:var(--crit);border-color:transparent;background:var(--crit-soft)}
+  .stack{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+  .approvers{display:flex;gap:5px;flex-wrap:wrap}
+  .chip{font-size:11px;font-family:var(--mono);background:var(--panel-2);border:1px solid var(--line);border-radius:20px;padding:2px 8px;color:var(--muted)}
+  .chip.on{background:var(--good-soft);color:var(--good);border-color:transparent}
+  .note{font-size:11.5px;color:var(--faint);margin-top:3px}
+  .deny{font-size:11.5px;color:var(--crit)}
+  /* toggle */
+  .switch{position:relative;display:inline-flex;align-items:center;gap:9px;cursor:pointer}
+  .switch input{position:absolute;opacity:0}
+  .track{width:40px;height:22px;background:var(--good);border-radius:20px;position:relative;transition:.15s}
+  .track.halted{background:var(--crit)}
+  .track:after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;background:#fff;border-radius:50%;transition:.15s}
+  .track.halted:after{left:20px}
+  .matrix td,.matrix th{text-align:center}
+  .matrix td:first-child,.matrix th:first-child{text-align:left}
+  .yes{color:var(--good);font-weight:700}
+  .no{color:var(--faint)}
+  .log{font-family:var(--mono);font-size:12px}
+  .log .t{color:var(--faint)}
+  .log .k{color:var(--accent)}
+  .banner{display:flex;gap:10px;align-items:flex-start;background:var(--brass-soft);border:1px solid color-mix(in srgb,var(--brass) 30%,transparent);
+    border-radius:var(--r);padding:12px 14px;font-size:12.5px;color:var(--ink);margin-bottom:4px}
+  .banner b{color:var(--brass)}
+  .hide{display:none}
+  @media (max-width:820px){
+    .app{grid-template-columns:1fr}
+    aside{position:static;height:auto;flex-direction:column}
+    nav{flex-direction:row;flex-wrap:wrap;height:auto}
+    nav button{width:auto}
+    nav button .badge{margin-left:4px}
+    .nav-lbl{display:none}
+    .content{padding:18px 16px}
+  }
+</style>
+
+<h2 class="sr-only">NUQD custodial-exchange operations console: dashboard, withdrawal approvals, MPC signing, chain adapters, reconciliation kill-switches, role-based access, and audit log.</h2>
+
+<div class="app">
+  <aside>
+    <div class="brand">
+      <div class="logo">N</div>
+      <div><b>NUQD</b><span>Ops Console · demo</span></div>
+    </div>
+    <nav id="nav">
+      <div class="nav-lbl">Operate</div>
+      <button data-p="overview" class="on"><span class="ic">◈</span> Overview</button>
+      <button data-p="approvals"><span class="ic">✓</span> Approvals <span class="badge" id="nav-appr">0</span></button>
+      <button data-p="signing"><span class="ic">🔑</span> MPC Signing <span class="badge" id="nav-sign">0</span></button>
+      <div class="nav-lbl">Custody</div>
+      <button data-p="chains"><span class="ic">⛓</span> Chain Adapters</button>
+      <button data-p="recon"><span class="ic">⚖</span> Reconciliation</button>
+      <div class="nav-lbl">Govern</div>
+      <button data-p="access"><span class="ic">👤</span> Access &amp; Roles</button>
+      <button data-p="audit"><span class="ic">▤</span> Audit Log</button>
+    </nav>
+    <div class="whoami">
+      <label for="who">Acting as</label>
+      <select id="who"></select>
+      <div class="role" id="role"></div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <h1 id="ptitle">Overview</h1>
+      <div class="status" id="sysstatus"></div>
+    </div>
+    <div class="content" id="content"></div>
+  </main>
+</div>
+
+<script>
+// ── platform mirror: roles/permissions match access/rbac.mjs ────────────────
+const PERM = { VIEW_DASHBOARD:"dashboard.view", VIEW_WITHDRAWALS:"withdrawals.view", REQUEST_WITHDRAWAL:"withdrawals.request",
+  APPROVE_WITHDRAWAL:"withdrawals.approve", CO_SIGN:"keys.cosign", TOGGLE_HALT:"halts.toggle", CLEAR_HALT:"reconciliation.clear_halt",
+  VIEW_RECONCILIATION:"reconciliation.view", CONFIGURE_FEES:"trading.configure", MANAGE_ACCESS:"access.manage", VIEW_AUDIT:"audit.view" };
+const ROLES = {
+  viewer:[PERM.VIEW_DASHBOARD,PERM.VIEW_WITHDRAWALS,PERM.VIEW_RECONCILIATION,PERM.VIEW_AUDIT],
+  compliance:[PERM.VIEW_DASHBOARD,PERM.VIEW_WITHDRAWALS,PERM.VIEW_RECONCILIATION,PERM.VIEW_AUDIT],
+  ops_approver:[PERM.VIEW_DASHBOARD,PERM.VIEW_WITHDRAWALS,PERM.APPROVE_WITHDRAWAL],
+  treasury:[PERM.VIEW_DASHBOARD,PERM.VIEW_WITHDRAWALS,PERM.REQUEST_WITHDRAWAL,PERM.CO_SIGN],
+  security:[PERM.VIEW_DASHBOARD,PERM.VIEW_RECONCILIATION,PERM.TOGGLE_HALT,PERM.CLEAR_HALT,PERM.CO_SIGN],
+  admin:[PERM.VIEW_DASHBOARD,PERM.VIEW_WITHDRAWALS,PERM.VIEW_RECONCILIATION,PERM.VIEW_AUDIT,PERM.CONFIGURE_FEES,PERM.MANAGE_ACCESS,PERM.TOGGLE_HALT],
+};
+const USERS = {
+  "alice":["ops_approver"], "bob":["ops_approver"], "tess":["treasury"],
+  "sam":["security"], "val":["viewer"], "adah":["admin"], "cora":["compliance"],
+};
+const permsOf = u => new Set((USERS[u]||[]).flatMap(r=>ROLES[r]));
+const can = (u,p) => permsOf(u).has(p);
+
+// ── state ───────────────────────────────────────────────────────────────────
+let me = "alice";
+const halts = { trading:false, withdrawals:false };
+const withdrawals = [
+  { id:"wd-1041", user:"acct:8831", requestedBy:"tess", asset:"BTC", amount:"0.1500", fiat:"3,750 BHD", to:"bc1q…9f3a", state:"AWAITING_APPROVAL", need:2, approvals:[], risk:12 },
+  { id:"wd-1042", user:"acct:2205", requestedBy:"tess", asset:"ETH", amount:"4.20", fiat:"31,900 BHD", to:"0x71c…A2", state:"AWAITING_APPROVAL", need:2, approvals:["bob"], risk:28 },
+  { id:"wd-1043", user:"acct:7712", requestedBy:"tess", asset:"USDC", amount:"120,000.00", fiat:"45,240 BHD", to:"0x9de…01", state:"AWAITING_APPROVAL", need:3, approvals:[], risk:71 },
+  { id:"wd-1039", user:"acct:1180", requestedBy:"tess", asset:"BTC", amount:"0.0500", fiat:"1,250 BHD", to:"bc1q…22c", state:"HELD", need:2, approvals:[], risk:84, hold:"risk score ≥ 80 → manual review" },
+];
+const sigReqs = [
+  { id:"wd-1042", asset:"ETH", keyId:"evm-hot-1", payload:"0x8f2c…a01", threshold:2, participants:["hsm","ops","vault"], present:[], authorized:false, done:false },
+];
+const chains = [
+  { chain:"Ethereum (Sepolia)", sym:"ETH", tip:6_402_118, custody:"18.442 ETH", tokens:"USDC 482,110 · USDT 96,004", confs:12, status:"synced", drift:false },
+  { chain:"Bitcoin (testnet)", sym:"BTC", tip:2_581_004, custody:"3.20841 BTC", tokens:"—", confs:3, status:"synced", drift:false },
+];
+const recon = [
+  { asset:"BTC", books:"3.20841", chain:"3.20841", drift:"0", tol:"0.00010", ok:true },
+  { asset:"ETH", books:"18.442", chain:"18.442", drift:"0", tol:"0.0100", ok:true },
+  { asset:"USDC", books:"482,110.00", chain:"482,110.00", drift:"0", tol:"1.00", ok:true },
+  { asset:"BHD", books:"1,204,880.000", chain:"1,204,880.000", drift:"0", tol:"1.000", ok:true },
+];
+const audit = [
+  { t:"09:14:22", k:"signature_produced", d:"wd-1040 · evm-hot-1 · signers hsm,ops · approvers alice,bob" },
+  { t:"09:14:07", k:"withdrawal_settled", d:"wd-1040 · 2.10 ETH → 0x71c…A2" },
+  { t:"09:12:55", k:"approval", d:"bob approved wd-1042 (1/2)" },
+  { t:"08:59:31", k:"reconcile_ok", d:"all assets within tolerance" },
+  { t:"08:41:10", k:"deposit_final", d:"acct:8831 +0.20000 BTC (3 confs) → available, swept hot" },
+];
+const nowTick = () => { const d=new Date(); return d.toTimeString().slice(0,8); };
+
+// ── helpers ──────────────────────────────────────────────────────────────────
+const $ = s => document.querySelector(s);
+const el = (h) => { const t=document.createElement("template"); t.innerHTML=h.trim(); return t.content.firstChild; };
+function logAudit(k,d){ audit.unshift({t:nowTick(),k,d}); }
+function guard(perm){ return can(me,perm); }
+
+// ── panels ───────────────────────────────────────────────────────────────────
+const PANELS = {
+  overview(){
+    const pending = withdrawals.filter(w=>w.state==="AWAITING_APPROVAL").length;
+    const held = withdrawals.filter(w=>w.state==="HELD").length;
+    const anyHalt = halts.trading||halts.withdrawals;
+    return `
+    <div class="grid cards">
+      <div class="card"><h3>Platform status</h3><div class="metric">${anyHalt?'<span style="color:var(--crit)">Halted</span>':'<span style="color:var(--good)">Live</span>'}</div>
+        <div class="sub">${anyHalt?'kill-switch engaged':'all systems nominal'}</div></div>
+      <div class="card"><h3>Awaiting approval</h3><div class="metric">${pending}</div><div class="sub">${held} held for review</div></div>
+      <div class="card"><h3>Reconciliation</h3><div class="metric" style="color:var(--good)">Tied</div><div class="sub">4 assets · 0 drift</div></div>
+      <div class="card"><h3>Custody (hot)</h3><div class="metric">21.6<small> BTC-eq</small></div><div class="sub">across 2 chains</div></div>
+    </div>
+    <div class="panel-box"><header><h2>Attention</h2></header>
+      <table><tbody>
+        <tr><td>🔑 <b>wd-1042</b> awaiting MPC signature</td><td class="mono">1/2 shares</td><td><span class="pill accent"><span class="dot"></span>action</span></td></tr>
+        <tr><td>⏸ <b>wd-1043</b> risk 71 → needs 3 approvers</td><td class="mono">0/3</td><td><span class="pill warn"><span class="dot"></span>review</span></td></tr>
+        <tr><td>⛔ <b>wd-1039</b> held — risk score ≥ 80</td><td class="mono">manual</td><td><span class="pill crit"><span class="dot"></span>compliance</span></td></tr>
+      </tbody></table>
+    </div>`;
+  },
+
+  approvals(){
+    const rows = withdrawals.map(w=>{
+      const canApprove = guard(PERM.APPROVE_WITHDRAWAL);
+      const isMaker = me===w.requestedBy;
+      const already = w.approvals.includes(me);
+      const settled = w.state!=="AWAITING_APPROVAL";
+      let reason="";
+      if(!canApprove) reason="needs withdrawals.approve";
+      else if(isMaker) reason="maker cannot approve (SoD)";
+      else if(already) reason="already approved by you";
+      const disabled = !canApprove||isMaker||already||settled;
+      const statepill = w.state==="AWAITING_APPROVAL"?`<span class="pill warn"><span class="dot"></span>${w.approvals.length}/${w.need}</span>`
+        : w.state==="HELD"?`<span class="pill crit"><span class="dot"></span>HELD</span>`
+        : `<span class="pill ok"><span class="dot"></span>${w.state}</span>`;
+      return `<tr>
+        <td><div class="mono">${w.id}</div><div class="note">${w.user} · maker ${w.requestedBy}</div></td>
+        <td><span class="amt">${w.amount}</span> ${w.asset}<div class="note">${w.fiat}</div></td>
+        <td class="addr">${w.to}</td>
+        <td>${w.risk>=80?`<span class="pill crit"><span class="dot"></span>${w.risk}</span>`:w.risk>=60?`<span class="pill warn"><span class="dot"></span>${w.risk}</span>`:`<span class="pill mut"><span class="dot"></span>${w.risk}</span>`}</td>
+        <td>${statepill}<div class="approvers" style="margin-top:5px">${w.approvals.map(a=>`<span class="chip on">✓ ${a}</span>`).join("")||'<span class="note">no approvals yet</span>'}</div>
+          ${w.hold?`<div class="deny">⛔ ${w.hold}</div>`:""}</td>
+        <td style="text-align:right">
+          ${settled?'':`<button class="btn primary" data-approve="${w.id}" ${disabled?"disabled":""}>Approve</button>`}
+          ${disabled&&!settled&&reason?`<div class="deny">${reason}</div>`:""}
+        </td></tr>`;
+    }).join("");
+    return `<div class="banner"><span>⚖</span><div><b>Separation of duties.</b> The maker of a withdrawal can never approve it, an approver counts once, and high-risk or large amounts require a larger quorum (2–3 approvers). Buttons enable only for permitted, eligible approvers.</div></div>
+    <div class="panel-box"><header><h2>Withdrawal approval queue</h2><span class="hint">acting as <b class="mono">${me}</b></span></header>
+      <table><thead><tr><th>Request</th><th>Amount</th><th>Destination</th><th>Risk</th><th>Approvals</th><th></th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`;
+  },
+
+  signing(){
+    if(!sigReqs.length) return `<div class="panel-box"><header><h2>MPC signing queue</h2></header><table><tbody><tr><td class="note" style="padding:22px">No signature requests pending.</td></tr></tbody></table></div>`;
+    const canSign = guard(PERM.CO_SIGN);
+    const rows = sigReqs.map(s=>{
+      const quorum = s.present.length>=s.threshold;
+      const parts = s.participants.map(p=>{
+        const on = s.present.includes(p);
+        return `<button class="chip ${on?"on":""}" data-share="${s.id}:${p}" ${!canSign||s.done?"disabled":""}>${on?"✓":"○"} ${p}</button>`;
+      }).join(" ");
+      return `<tr>
+        <td><div class="mono">${s.id}</div><div class="note">key ${s.keyId}</div></td>
+        <td class="addr">${s.payload}</td>
+        <td>${s.authorized?'<span class="pill ok"><span class="dot"></span>approved</span>':'<span class="pill warn"><span class="dot"></span>awaiting approval</span>'}</td>
+        <td><div class="stack">${parts}</div><div class="note">${s.present.length}/${s.threshold} shares · threshold ${s.threshold}-of-${s.participants.length}</div></td>
+        <td style="text-align:right">
+          ${s.done?'<span class="pill accent"><span class="dot"></span>signed</span>':
+            `<button class="btn primary" data-sign="${s.id}" ${!canSign||!quorum||!s.authorized?"disabled":""}>Produce signature</button>`}
+          ${!canSign?'<div class="deny">needs keys.cosign</div>':(!s.authorized?'<div class="deny">withdrawal not approved yet</div>':(!quorum&&!s.done?'<div class="deny">share quorum not met</div>':""))}
+        </td></tr>`;
+    }).join("");
+    return `<div class="banner"><span>🔑</span><div><b>No single machine can move funds.</b> A signature is produced only when the withdrawal has cleared approval <b>and</b> ≥ threshold distinct custodians each present a share. This console holds no key material — it orchestrates the quorum.</div></div>
+    <div class="panel-box"><header><h2>MPC-TSS signing queue</h2><span class="hint">acting as <b class="mono">${me}</b></span></header>
+      <table><thead><tr><th>Request</th><th>Payload (sighash)</th><th>Authorization</th><th>Share quorum</th><th></th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`;
+  },
+
+  chains(){
+    const rows = chains.map(c=>`<tr>
+      <td><b>${c.chain}</b><div class="note">${c.confs} confs finality</div></td>
+      <td class="mono">${c.tip.toLocaleString()}</td>
+      <td class="amt">${c.custody}</td>
+      <td class="note">${c.tokens}</td>
+      <td><span class="pill ok"><span class="dot"></span>${c.status}</span></td></tr>`).join("");
+    return `<div class="banner"><span>⛓</span><div>Each chain is one <b>ChainAdapter</b> — the single seam to the core. Adapters watch deposits, report finality, feed reconciliation, and build/broadcast withdrawals. <b>Signing is never in the adapter.</b></div></div>
+    <div class="panel-box"><header><h2>Chain adapters</h2><span class="hint">read-only feeds</span></header>
+      <table><thead><tr><th>Chain</th><th>Tip</th><th>Custody balance</th><th>Tokens</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  },
+
+  recon(){
+    const rows = recon.map(r=>`<tr>
+      <td><b>${r.asset}</b></td><td class="amt">${r.books}</td><td class="amt">${r.chain}</td>
+      <td class="amt" style="color:${r.ok?'var(--good)':'var(--crit)'}">${r.drift}</td>
+      <td class="mono note">±${r.tol}</td>
+      <td>${r.ok?'<span class="pill ok"><span class="dot"></span>tied</span>':'<span class="pill crit"><span class="dot"></span>drift</span>'}</td></tr>`).join("");
+    const sw = (scope,label) => {
+      const priv = scope==="withdrawals"||scope==="trading" ? guard(PERM.TOGGLE_HALT) : guard(PERM.TOGGLE_HALT);
+      return `<div class="stack" style="justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)">
+        <div><b>${label}</b><div class="note">${halts[scope]?'HALTED — trades/withdrawals refused':'operational'}</div></div>
+        <label class="switch">${priv?"":'<span class="deny" style="margin-right:8px">needs halts.toggle</span>'}
+          <input type="checkbox" data-halt="${scope}" ${halts[scope]?"checked":""} ${priv?"":"disabled"}>
+          <span class="track ${halts[scope]?'halted':''}"></span></label></div>`;
+    };
+    return `<div class="banner"><span>⚖</span><div>The reconciliation daemon ties the ledger's custody view to on-chain + bank balances every pass. Material drift <b>auto-halts</b> trading and withdrawals — and the daemon never self-clears; an operator with <span class="mono">reconciliation.clear_halt</span> must lift it.</div></div>
+    <div class="panel-box"><header><h2>Reconciliation — ledger vs reality</h2><span class="hint">last pass ${nowTick()}</span></header>
+      <table><thead><tr><th>Asset</th><th>Books</th><th>On-chain / bank</th><th>Drift</th><th>Tolerance</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="panel-box"><header><h2>Kill-switches</h2></header>${sw("trading","Trading engine")}${sw("withdrawals","Withdrawals")}</div>`;
+  },
+
+  access(){
+    const perms = Object.values(PERM);
+    const head = `<tr><th>Role</th>${perms.map(p=>`<th title="${p}">${p.split(".")[1]||p}</th>`).join("")}</tr>`;
+    const body = Object.entries(ROLES).map(([r,ps])=>`<tr><td><span class="chip">${r}</span></td>${perms.map(p=>ps.includes(p)?'<td class="yes">●</td>':'<td class="no">·</td>').join("")}</tr>`).join("");
+    const canManage = guard(PERM.MANAGE_ACCESS);
+    const ulist = Object.entries(USERS).map(([u,rs])=>`<tr>
+      <td class="mono">${u}${u===me?' <span class="pill accent" style="margin-left:6px"><span class="dot"></span>you</span>':''}</td>
+      <td>${rs.map(r=>`<span class="chip">${r}</span>`).join(" ")}</td>
+      <td style="text-align:right"><button class="btn" ${canManage?"":"disabled"}>Manage</button>${canManage?"":'<div class="deny">needs access.manage</div>'}</td></tr>`).join("");
+    return `<div class="panel-box"><header><h2>Users &amp; role assignments</h2><span class="hint">${canManage?'you can manage access':'read-only'}</span></header>
+      <table><thead><tr><th>User</th><th>Roles</th><th></th></tr></thead><tbody>${ulist}</tbody></table></div>
+    <div class="panel-box"><header><h2>Role → permission matrix</h2><span class="hint">least privilege · no omnipotent role</span></header>
+      <div style="overflow-x:auto"><table class="matrix"><thead>${head}</thead><tbody>${body}</tbody></table></div></div>`;
+  },
+
+  audit(){
+    if(!guard(PERM.VIEW_AUDIT)) return `<div class="panel-box"><header><h2>Audit log</h2></header><table><tbody><tr><td class="deny" style="padding:22px">Access denied — the <span class="mono">audit.view</span> permission is required. You are acting as <b class="mono">${me}</b>.</td></tr></tbody></table></div>`;
+    const rows = audit.map(a=>`<tr><td class="log"><span class="t">${a.t}</span> &nbsp; <span class="k">${a.k}</span></td><td class="log">${a.d}</td></tr>`).join("");
+    return `<div class="panel-box"><header><h2>Audit log</h2><span class="hint">append-only · every privileged action</span></header>
+      <table><thead><tr><th style="width:230px">Event</th><th>Detail</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  },
+};
+const TITLES = { overview:"Overview", approvals:"Approvals", signing:"MPC Signing", chains:"Chain Adapters", recon:"Reconciliation", access:"Access & Roles", audit:"Audit Log" };
+
+// ── render ───────────────────────────────────────────────────────────────────
+let current = "overview";
+function render(){
+  $("#content").innerHTML = PANELS[current]();
+  $("#ptitle").textContent = TITLES[current];
+  // system status pills
+  const st = $("#sysstatus"); st.innerHTML="";
+  st.appendChild(el(`<span class="pill ${halts.trading?'crit':'ok'}"><span class="dot"></span>Trading ${halts.trading?'halted':'live'}</span>`));
+  st.appendChild(el(`<span class="pill ${halts.withdrawals?'crit':'ok'}"><span class="dot"></span>Withdrawals ${halts.withdrawals?'halted':'live'}</span>`));
+  st.appendChild(el(`<span class="pill accent"><span class="dot"></span>${withdrawals.filter(w=>w.state==='AWAITING_APPROVAL').length} pending</span>`));
+  // nav badges
+  $("#nav-appr").textContent = withdrawals.filter(w=>w.state==="AWAITING_APPROVAL").length;
+  $("#nav-sign").textContent = sigReqs.filter(s=>!s.done).length;
+  bindPanel();
+}
+function bindPanel(){
+  document.querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>{
+    const w = withdrawals.find(x=>x.id===b.dataset.approve);
+    // SoD re-check (mirror rbac.canApprove)
+    if(!can(me,PERM.APPROVE_WITHDRAWAL)||me===w.requestedBy||w.approvals.includes(me)) return;
+    w.approvals.push(me); logAudit("approval",`${me} approved ${w.id} (${w.approvals.length}/${w.need})`);
+    if(w.approvals.length>=w.need){ w.state="APPROVED→signing"; logAudit("withdrawal_approved",`${w.id} reached ${w.need}-of-N quorum`);
+      // create a signing request
+      if(!sigReqs.find(s=>s.id===w.id)) sigReqs.push({id:w.id,asset:w.asset,keyId:w.asset==="BTC"?"btc-hot-1":"evm-hot-1",payload:"0x"+Math.abs(hash(w.id)).toString(16).padStart(4,"0")+"…c9",threshold:w.need>=3?3:2,participants:["hsm","ops","vault"],present:[],authorized:true,done:false});
+    }
+    render();
+  });
+  document.querySelectorAll("[data-share]").forEach(b=>b.onclick=()=>{
+    if(!can(me,PERM.CO_SIGN)) return;
+    const [id,p] = b.dataset.share.split(":"); const s = sigReqs.find(x=>x.id===id);
+    if(s.done) return;
+    if(s.present.includes(p)) s.present=s.present.filter(x=>x!==p); else s.present.push(p);
+    render();
+  });
+  document.querySelectorAll("[data-sign]").forEach(b=>b.onclick=()=>{
+    const s = sigReqs.find(x=>x.id===b.dataset.sign);
+    if(!can(me,PERM.CO_SIGN)||s.present.length<s.threshold||!s.authorized) return;
+    s.done=true; logAudit("signature_produced",`${s.id} · ${s.keyId} · signers ${s.present.slice(0,s.threshold).join(",")}`);
+    const w = withdrawals.find(x=>x.id===s.id); if(w){ w.state="SETTLED"; logAudit("withdrawal_settled",`${w.id} · ${w.amount} ${w.asset} → ${w.to}`); }
+    render();
+  });
+  document.querySelectorAll("[data-halt]").forEach(t=>t.onchange=()=>{
+    if(!can(me,PERM.TOGGLE_HALT)){ t.checked=!t.checked; return; }
+    const scope=t.dataset.halt; halts[scope]=t.checked; logAudit(t.checked?"halt_engaged":"halt_cleared",`${scope} ${t.checked?'HALTED':'resumed'} by ${me}`);
+    render();
+  });
+}
+function hash(s){ let h=0; for(const c of s) h=(h*31+c.charCodeAt(0))|0; return h; }
+
+// ── nav + user ────────────────────────────────────────────────────────────────
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); current=b.dataset.p; render();
+});
+const who = $("#who");
+Object.keys(USERS).forEach(u=>who.appendChild(el(`<option value="${u}">${u} — ${USERS[u].join(", ")}</option>`)));
+who.value = me;
+function setRole(){ const rs=USERS[me]; $("#role").innerHTML = `role <b>${rs.join(" · ")}</b><div class="note" style="margin-top:3px">${permsOf(me).size} permissions</div>`; }
+who.onchange=()=>{ me=who.value; setRole(); render(); };
+setRole(); render();
+</script>
